@@ -1,0 +1,25 @@
+name: sla-sweep
+
+# Every fifteen minutes the deployed app is asked to record a health check, mark
+# the SLAs that passed, page the on-call engineer for a stuck SEV1 and push queued
+# alerts. If the app is down this workflow fails, which is the alarm.
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Health and SLA sweep
+        env:
+          BASE_URL: ${{ secrets.HARES_BASE_URL }}
+          SWEEP_TOKEN: ${{ secrets.HARES_SWEEP_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$BASE_URL"
+          curl -fsS --max-time 25 "$BASE_URL/api/health" | tee health.json
+          curl -fsS --max-time 25 -X POST -H "authorization: Bearer $SWEEP_TOKEN" \
+            "$BASE_URL/api/internal/sweep" | tee sweep.json
+          echo "sweep ok"
