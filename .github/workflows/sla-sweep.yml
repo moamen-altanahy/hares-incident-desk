@@ -2,7 +2,9 @@ name: sla-sweep
 
 # Every fifteen minutes the deployed app is asked to record a health check, mark
 # the SLAs that passed, page the on-call engineer for a stuck SEV1 and push queued
-# alerts. If the app is down this workflow fails, which is the alarm.
+# alerts. If the app is configured and does not answer, this workflow fails, which
+# is the alarm. Until the deployment secrets exist there is nothing to watch, so
+# the job says so and skips instead of failing.
 on:
   schedule:
     - cron: '*/15 * * * *'
@@ -12,13 +14,29 @@ jobs:
   sweep:
     runs-on: ubuntu-latest
     steps:
+      - name: Check the deployment is configured
+        id: config
+        env:
+          BASE_URL: ${{ secrets.HARES_BASE_URL }}
+        run: |
+          if [ -z "${BASE_URL}" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Sweep skipped::HARES_BASE_URL is not set, so there is no deployment to check yet."
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Health and SLA sweep
+        if: steps.config.outputs.configured == 'true'
         env:
           BASE_URL: ${{ secrets.HARES_BASE_URL }}
           SWEEP_TOKEN: ${{ secrets.HARES_SWEEP_TOKEN }}
         run: |
           set -euo pipefail
-          test -n "$BASE_URL"
+          if [ -z "${SWEEP_TOKEN}" ]; then
+            echo "::error title=Sweep token missing::HARES_SWEEP_TOKEN is not set, so the sweep cannot authenticate."
+            exit 1
+          fi
           curl -fsS --max-time 25 "$BASE_URL/api/health" | tee health.json
           curl -fsS --max-time 25 -X POST -H "authorization: Bearer $SWEEP_TOKEN" \
             "$BASE_URL/api/internal/sweep" | tee sweep.json
