@@ -253,7 +253,7 @@ textarea { min-height: 90px; resize: vertical; }
 .sev-bars { display: grid; gap: 10px; }
 .sev-bars .row-item { display: grid; grid-template-columns: 86px 1fr 44px; align-items: center; gap: 10px; font-size: .85rem; }
 .sev-bars .track { background: #eef2f4; border-radius: 999px; height: 10px; overflow: hidden; }
-.sev-bars .fill { height: 100%; border-radius: 999px; }
+.sev-bars .fill { display: block; height: 100%; border-radius: 999px; }
 .sev-bars .count { text-align: end; font-variant-numeric: tabular-nums; color: var(--muted); }
 
 /* sparkline */
