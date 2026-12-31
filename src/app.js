@@ -46,9 +46,15 @@ app.use(adminRoutes);
 
 app.use(
   express.static(path.join(__dirname, '..', 'public'), {
-    maxAge: config.isProduction ? '1h' : 0,
+    // No long cache: a deploy that changes the interface must show up on the
+    // next load, and the files are small.
+    maxAge: 0,
     etag: true,
-    index: false
+    index: false,
+    setHeaders(res, filePath) {
+      if (filePath.endsWith('.html')) res.setHeader('Cache-Control', 'no-store');
+      else res.setHeader('Cache-Control', 'no-cache');
+    }
   })
 );
 
