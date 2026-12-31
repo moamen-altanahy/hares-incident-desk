@@ -370,11 +370,14 @@
     </svg>`;
   }
 
-  function severityBars(bySeverity, openTotal) {
+  function severityBars(bySeverity) {
     const order = ['SEV1', 'SEV2', 'SEV3', 'SEV4'];
+    // Bars scale to the largest severity, not to the total, so a single SEV1 is
+    // still visible next to ten SEV3s.
+    const peak = Math.max(1, ...order.map((severity) => bySeverity[severity] || 0));
     return `<div class="sev-bars">${order.map((severity) => {
       const count = bySeverity[severity] || 0;
-      const width = openTotal ? Math.round((count / openTotal) * 100) : 0;
+      const width = count ? Math.max(6, Math.round((count / peak) * 100)) : 0;
       const color = { SEV1: 'var(--sev1)', SEV2: 'var(--sev2)', SEV3: 'var(--sev3)', SEV4: 'var(--sev4)' }[severity];
       return `<div class="row-item">
         <span>${sevPill(severity)}</span>
@@ -443,7 +446,7 @@
         </div>
         <div class="card">
           <div class="card-head"><h2>${esc(t('dash.severity_split'))}</h2></div>
-          <div class="card-body">${severityBars(totals.by_severity, totals.open)}</div>
+          <div class="card-body">${severityBars(totals.by_severity)}</div>
         </div>
       </div>
 
