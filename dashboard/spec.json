@@ -1,0 +1,30 @@
+{
+  "slug": "hares-incident-desk",
+  "title": {"en": "Hares: 132 incidents, their severity and how they closed", "ar": "حارس: 132 حادثة، خطورتها وإزاي اتقفلت"},
+  "sub": {"en": "Every incident in the desk's own database: what came in, how serious it was judged, what state it reached, and the services it touched.", "ar": "كل حادثة في داتابيز المكتب نفسها: اللي دخل، وخطورته، والحالة اللي وصلها، والخدمات اللي اتأثرت."},
+  "fact": "incidents.csv",
+  "measure": "__count__",
+  "measure_label": {"en": "incidents", "ar": "حادثة"},
+  "date_key": "detected_at",
+  "series_by": "date",
+  "series_label": {"en": "incidents by the day they were detected", "ar": "الحوادث باليوم اللي اتكشفت فيه"},
+  "bars": {"dim": "severity", "value": "__count__", "top": 8},
+  "bars_label": {"en": "incidents by severity", "ar": "الحوادث بالخطورة"},
+  "slices": {"col": "status", "value": "__count__"},
+  "slices_label": {"en": "by state", "ar": "حسب الحالة"},
+  "kpis": [
+    {"kind": "count", "of": "id", "label": {"en": "incidents", "ar": "حادثة"}},
+    {"kind": "count", "of": "service_id", "label": {"en": "services touched", "ar": "خدمة اتأثرت"}},
+    {"kind": "count", "of": "severity", "label": {"en": "severity levels", "ar": "مستوى خطورة"}},
+    {"kind": "count", "of": "status", "label": {"en": "states reached", "ar": "حالة وصلها"}}
+  ],
+  "table": {"cols": ["ref", "severity", "status", "detected_at", "title"], "sort": "detected_at", "n": 8},
+  "labels": {
+    "ref": {"en": "ref", "ar": "المرجع"},
+    "severity": {"en": "severity", "ar": "الخطورة"},
+    "status": {"en": "state", "ar": "الحالة"},
+    "detected_at": {"en": "detected", "ar": "اتكشفت"},
+    "title": {"en": "what happened", "ar": "اللي حصل"}
+  },
+  "foot": {"en": "", "ar": ""}
+}

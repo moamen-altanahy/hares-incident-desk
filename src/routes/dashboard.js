@@ -1,12 +1,20 @@
 'use strict';
 
 const express = require('express');
+const fs = require('fs');
+const path = require('path');
 const db = require('../db');
 const repo = require('../repo');
 const { asyncHandler } = require('../http');
 const { requireAuth, requirePermission } = require('../auth');
 
 const router = express.Router();
+
+// The dashboard built from the star export: one self-contained page, no CDN, no build step.
+router.get('/dashboard', (req, res) => {
+  const page = path.join(__dirname, '..', '..', 'dashboard', 'dashboard.html');
+  res.type('html').set('Cache-Control', 'no-store').send(fs.readFileSync(page, 'utf8'));
+});
 
 router.get(
   '/api/dashboard',
