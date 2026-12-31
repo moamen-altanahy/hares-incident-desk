@@ -90,10 +90,12 @@ async function listIncidents(executor, filters) {
     where.push(`(i.title ILIKE $${params.length} OR i.description ILIKE $${params.length} OR i.ref ILIKE $${params.length})`);
   }
   if (filters.openOnly) where.push("i.status IN ('new','acknowledged','mitigated','reopened')");
+  // "Overdue" means late and still open. A closed incident that breached on the
+  // way is history, not work waiting for somebody.
   if (filters.overdue) {
-    where.push(`(i.ack_breached_at IS NOT NULL OR i.resolve_breached_at IS NOT NULL
-      OR (i.acked_at IS NULL AND i.ack_due_at < now())
-      OR (i.resolved_at IS NULL AND i.resolve_due_at < now()))`);
+    where.push(`(i.status NOT IN ('closed','resolved') AND (
+      (i.acked_at IS NULL AND i.ack_due_at < now())
+      OR (i.resolved_at IS NULL AND i.resolve_due_at < now())))`);
   }
   if (filters.from) add('i.detected_at >= ?', filters.from);
 
