@@ -2,7 +2,11 @@
 
 A security incident management system: intake and triage, severity by rule, SLA clocks, a timeline per incident, on-call rotations, postmortems with action items, an append-only audit log, role-based access, and a dashboard of what is open and what is late.
 
-Live: **https://hares-incident.vercel.app** · API reference: `/docs` · Status: `/status`
+Live: **https://hares-incident-desk.vercel.app** · API reference: `/docs` · Status: `/status`
+
+The numbers the portfolio card prints come from the `status` branch: the `status` workflow runs the suite with
+coverage and a load test against the live deployment on every push, and publishes `status.json` with what that
+run measured. A failing test or a failed load test publishes nothing, so the file never carries a guess.
 
 ## What it does
 

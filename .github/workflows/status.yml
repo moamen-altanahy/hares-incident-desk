@@ -1,0 +1,69 @@
+name: status
+
+# Publishes the status file the portfolio reads: the test count and coverage this run measured,
+# plus a load test against the live deployment. The numbers are produced here, never typed, and
+# a run with a failing test or a failed load test publishes nothing. The file lands on the
+# `status` branch, which is what moamen-altanahy.github.io fetches for the card.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: hares_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      TEST_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/hares_test
+      DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/hares_test
+      AUTH_SECRET: ci-secret-0123456789abcdef
+      SWEEP_TOKEN: ci-sweep-token
+      HARES_BASE_URL: ${{ secrets.HARES_BASE_URL }}
+      DEMO_EMAIL: layla@hares.app
+      DEMO_PASSWORD: Hares-demo-2026
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Migrate and seed the test database
+        run: |
+          node db/migrate.js
+          node db/seed.js
+      - name: Tests and coverage
+        run: |
+          set -o pipefail
+          node --test --experimental-test-coverage test/unit.test.js test/api.test.js 2>&1 | tee /tmp/tests.log
+      - name: Load test the live deployment
+        run: node tools/load-test.mjs "$HARES_BASE_URL" > /tmp/load.json
+      - name: Write status.json from this run
+        run: node tools/status-from-ci.mjs --tests-log=/tmp/tests.log --load=/tmp/load.json --out=/tmp/status.json
+      - name: Publish it to the status branch
+        run: |
+          git config user.name "hares status"
+          git config user.email "status@users.noreply.github.com"
+          git checkout --orphan status-publish
+          git rm -rf --quiet .
+          cp /tmp/status.json status.json
+          git add status.json
+          git commit -m "status: numbers from run $GITHUB_RUN_ID on ${GITHUB_SHA:0:7}"
+          git push --force origin status-publish:status
