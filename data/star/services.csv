@@ -1,0 +1,9 @@
+id,slug,name,tier,owner_team,description
+6aa54a7c-5396-4b29-a30b-c278c07fb296,customer-api,Customer API,critical,backend,"Public REST API for customers: accounts, orders and documents."
+32ce1681-fbb3-4836-963a-6258406e55e5,payments-gateway,Payments Gateway,critical,payments,"Card and wallet payments, refunds and settlement files."
+6e13bd2b-1fc7-4757-8f49-30e252ef5011,web-app,Web App,critical,frontend,The customer-facing web application.
+80efefd5-5f12-4adf-9019-812798ec1339,auth-service,Auth Service,critical,platform,"Sign-in, sessions, tokens and single sign-on."
+2bf98dbd-d55f-4123-82ce-c4ed761035a7,data-warehouse,Data Warehouse,important,data,"Nightly loads, reporting tables and dashboards."
+11179d9c-3176-464b-8c57-bca5e10f5a29,notifications,Notifications,important,platform,"Transactional email, SMS and push delivery."
+85d02ad1-53e3-4e02-9503-36bc1a61a23e,admin-console,Admin Console,important,internal-tools,"Internal console for staff: customers, refunds, permissions."
+74ef91cf-02d6-406c-8c97-634f22f8f266,internal-wiki,Internal Wiki,internal,internal-tools,"Runbooks, policies and team documentation."
