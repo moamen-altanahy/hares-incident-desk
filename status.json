@@ -1,0 +1,23 @@
+{
+  "project": "security-incident-desk",
+  "commit": "b1c13a784398ce248e154b77d7f19b3429bb8467",
+  "runUrl": "https://github.com/moamen-altanahy/hares-incident-desk/actions/runs/53289174300",
+  "generated_at": "2027-01-02T11:11:55.394Z",
+  "tests": {
+    "total": 52
+  },
+  "coverage": {
+    "lines": 89.19,
+    "branches": 75.77,
+    "functions": 89.72
+  },
+  "load": {
+    "p95Ms": 756,
+    "p50Ms": 68,
+    "p99Ms": 832,
+    "requests": 200,
+    "concurrency": 8,
+    "target": "https://hares-incident-desk.vercel.app",
+    "at": "2027-01-02T11:11:55.339Z"
+  }
+}
